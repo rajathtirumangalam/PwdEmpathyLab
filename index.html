@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Educational lab for experiencing accessibility barriers and testing interfaces. Runs entirely on your device."><meta name="color-scheme" content="light dark">
+<title>PwD Empathy &amp; Accessibility Testing Lab</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<style>
+:root{--bg:#fff;--ink:#0b1f3a;--panel:#eaf1fb;--line:#8fa8cc;--acc:#0b3d91;--accink:#fff;--warn:#7a4b00;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0b1f3a;--ink:#fff;--panel:#12305a;--line:#4d70a3;--acc:#ffd166;--accink:#0b1f3a;--warn:#ffd166;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0b1f3a;--ink:#fff;--panel:#12305a;--line:#4d70a3;--acc:#ffd166;--accink:#0b1f3a;--warn:#ffd166;color-scheme:dark}
+html{box-sizing:border-box;height:auto;scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+header{background:#0b1f3a;color:#fff;padding:1.2rem 1rem 0}
+header h1{margin:0;font-size:1.6rem;max-width:30ch;line-height:1.2}
+header p{margin:.3rem 0 .8rem;color:#cfdcf0;max-width:60ch}
+.bar{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
+[role=tablist]{display:flex;gap:.25rem;overflow-x:auto;margin-top:.6rem}
+[role=tab]{font:inherit;font-weight:700;color:#fff;background:transparent;border:2px solid transparent;border-bottom:0;padding:.7rem 1rem;border-radius:.5rem .5rem 0 0;cursor:pointer;white-space:nowrap;min-height:48px}
+[role=tab][aria-selected=true]{background:var(--bg);color:var(--ink)}
+main{padding:1rem;max-width:1000px;margin:auto}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px;box-shadow:0 0 0 5px var(--bg)}
+header :focus-visible{outline-color:#ffd166;box-shadow:none}
+h2{font-size:1.4rem;margin:.2rem 0 .6rem}h3{font-size:1.15rem;margin:.2rem 0}h4{margin:.8rem 0 .2rem;font-size:1rem}
+button,select{font:inherit;min-height:48px;padding:.5rem 1rem;border-radius:.5rem;border:2px solid var(--acc);background:var(--bg);color:var(--ink);cursor:pointer}
+button.pri{background:var(--acc);color:var(--accink);font-weight:700}
+.ctl{display:grid;gap:.8rem;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin-bottom:1rem}
+label{display:block;font-weight:700}
+input[type=range]{width:100%;min-height:32px;accent-color:var(--acc)}
+.stage{position:relative;height:340px;border:2px solid var(--line);border-radius:.5rem;overflow:hidden;background:#222;touch-action:pan-y}
+.layer{position:absolute;inset:0;background:#fff;color:#111}
+.layer video{width:100%;height:100%;object-fit:cover}
+.stage:not(.cam) video{display:none}.stage.cam .scene{display:none}
+.scene{height:100%;padding:1rem;font-size:1rem;background:#f4f7fb}
+.scene h3{color:#0b3d91}.chips span{display:inline-block;color:#fff;padding:.3rem .7rem;margin:.2rem;border-radius:.4rem;font-weight:700}
+.exit{position:absolute;right:8px;top:8px;background:#0b3d91;color:#fff;border:0;min-height:0;padding:.4rem .8rem}
+.pay{position:absolute;left:10px;bottom:10px;font-weight:700;color:#7a1b1b}
+.ov{position:absolute;inset:0;pointer-events:none}
+.shake{animation:sh .5s ease-in-out infinite alternate}
+@keyframes sh{from{transform:translateX(calc(var(--amp)*-1))}to{transform:translateX(var(--amp))}}
+.nomotion .shake{animation:none}
+.tk{background:var(--panel);border-left:6px solid var(--acc);border-radius:.5rem;padding:.8rem 1.1rem;margin-top:1rem}
+.tk ul{margin:.2rem 0;padding-left:1.2rem}
+.note{color:var(--warn);font-size:.95rem}
+.grid{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.box{border:2px solid var(--line);border-radius:.5rem;padding:.8rem;position:relative;background:var(--bg)}
+#mzone{position:relative;min-height:300px;border:2px dashed var(--line);border-radius:.5rem;padding:1rem;cursor:none;overflow:hidden}
+#dot{position:absolute;width:14px;height:14px;margin:-7px;border-radius:50%;background:#e0245e;border:2px solid #fff;pointer-events:none;z-index:9;left:0;top:0}
+.tiny{width:12px;height:12px;min-height:0;padding:0;font-size:9px;line-height:1;border-radius:2px;margin-left:6px}
+.rad{width:11px;height:11px;margin:4px}
+.menu{display:inline-block;border:1px solid var(--line);padding:.2rem .5rem;position:relative;font-size:.85rem}
+.menu ul{display:none;position:absolute;left:0;top:100%;margin:0;padding:.2rem .5rem;list-style:none;background:var(--bg);border:1px solid var(--line);z-index:2}
+.menu.hov ul{display:block}
+.big button,.big select,.big .rad{min-height:48px}.big .rad{width:28px;height:28px}
+.fm input,.fm .fake{display:block;width:100%;font:inherit;padding:.5rem;margin:.4rem 0;border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:.4rem}
+.fm .fake{background:var(--acc);color:var(--accink);text-align:center;cursor:pointer;font-weight:700}
+.curtain #navwrap{opacity:0}.nomouse #navwrap{pointer-events:none}
+.tr{background:#0b1f3a;color:#fff;padding:.6rem;border-radius:.5rem;min-height:3rem}
+.cap{background:#000;color:#fff;font-size:1.2rem;text-align:center;padding:.6rem;border-radius:.4rem;min-height:3rem}
+.ban{background:#ffd166;color:#111;padding:.5rem;margin:.4rem 0;border-radius:.4rem;font-weight:700}
+footer{padding:1rem;max-width:1000px;margin:auto;font-size:.95rem;border-top:2px solid var(--line)}
+.sr{position:absolute;left:-9999px}
+:root{--r:12px;--sh:0 1px 2px rgba(11,31,58,.12),0 4px 14px rgba(11,31,58,.08)}
+.skip{position:absolute;left:1rem;top:-100px;background:#ffd166;color:#0b1f3a;padding:.7rem 1rem;border-radius:8px;font-weight:700;z-index:99}
+.skip:focus{top:calc(env(safe-area-inset-top,0px) + .5rem)}
+header{background:linear-gradient(180deg,#0b1f3a,#102c55);border-bottom:4px solid #ffd166}
+header>*{max-width:1000px;margin-inline:auto}
+header h1{font-size:clamp(1.5rem,4vw,2.2rem);letter-spacing:-.01em}
+[role=tab]:hover{background:rgba(255,255,255,.12)}
+[role=tab][aria-selected=true]{box-shadow:inset 0 4px 0 #ffd166}
+[role=tab][aria-selected=true]:hover{background:var(--bg)}
+main{padding:2rem 1rem 3rem}main:focus{outline:none}
+h2{font-size:1.6rem}
+p,li{max-width:70ch}
+.ctl{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:1rem 1.2rem;align-items:start}
+.ctl label{margin:.3rem 0}
+:where(input[type=checkbox],input[type=radio]){width:1.4rem;height:1.4rem;accent-color:var(--acc);vertical-align:middle;margin:0 .5rem 0 0}
+.stage{box-shadow:var(--sh);border-radius:var(--r)}
+.box,#mzone{border-radius:var(--r)}
+.tk{border:1px solid var(--line);border-left:6px solid var(--acc);border-radius:var(--r);box-shadow:var(--sh);padding:1.2rem 1.4rem}
+.tk h3{font-size:1.25rem}.tk h4{font-size:.95rem;margin:1rem 0 .2rem}
+button{transition:filter .15s}button:hover{filter:brightness(1.1)}button:active{transform:translateY(1px)}
+select{max-width:100%}
+footer{margin-top:2rem}
+.dpad{display:grid;grid-template-columns:repeat(3,3.5rem);gap:.4rem;margin:.8rem 0}
+.dpad button{min-width:3.5rem;font-size:1.2rem;padding:.4rem}
+.chk{list-style:none;padding:0}.chk li{margin:.4rem 0}
+@media print{header,.ctl,.dpad,.skip,.bar{display:none}main{padding:0}}
+@media(prefers-reduced-motion:reduce){button{transition:none}}
+@media(forced-colors:active){[role=tab][aria-selected=true]{border-bottom:4px solid Highlight}}
+</style></head><body>
+<a class="skip" href="#main">Skip to content</a>
+<noscript><p style="padding:1rem">This lab needs JavaScript to run its simulations.</p></noscript>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute"><filter id="cvd" color-interpolation-filters="sRGB"><feColorMatrix id="cm" type="matrix" values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 1 0"/></filter></svg>
+<header>
+<h1>PwD Empathy &amp; Accessibility Testing Lab</h1>
+<p>Experience barriers. Test interfaces. Build better accessibility. Everything runs on your device; no video or audio leaves it.</p>
+<div class="bar"><button class="pri" id="reset">Reset all</button><button id="theme" aria-pressed="false">Dark theme</button></div>
+<div role="tablist" aria-label="Simulators" id="tabs">
+<button role="tab" id="t0" aria-controls="p0" aria-selected="true">Vision</button>
+<button role="tab" id="t1" aria-controls="p1" aria-selected="false" tabindex="-1">Motor</button>
+<button role="tab" id="t2" aria-controls="p2" aria-selected="false" tabindex="-1">Blind navigation</button>
+<button role="tab" id="t3" aria-controls="p3" aria-selected="false" tabindex="-1">Hearing</button>
+<button role="tab" id="t4" aria-controls="p4" aria-selected="false" tabindex="-1">Cognitive</button>
+<button role="tab" id="t5" aria-controls="p5" aria-selected="false" tabindex="-1">Quiz</button>
+<button role="tab" id="t6" aria-controls="p6" aria-selected="false" tabindex="-1">Session summary</button>
+<button role="tab" id="t7" aria-controls="p7" aria-selected="false" tabindex="-1">Keyboard &amp; zoom</button>
+<button role="tab" id="t8" aria-controls="p8" aria-selected="false" tabindex="-1">Contrast &amp; checker</button>
+<button role="tab" id="t9" aria-controls="p9" aria-selected="false" tabindex="-1">Workshop</button>
+</div></header>
+<main id="main" tabindex="-1">
+<section role="tabpanel" id="p0" aria-labelledby="t0">
+<h2>Vision simulator</h2>
+<div class="ctl">
+<div><label for="cond">Condition</label><select id="cond" style="width:100%"></select></div>
+<div><label for="sev">Severity</label><input type="range" id="sev" min="0" max="100" value="60"></div>
+<div><label for="cmp">Comparison: original left, simulated right</label><input type="range" id="cmp" min="0" max="100" value="50"></div>
+<div><button id="cam">Use my camera</button> <button id="scn" hidden>Use sample scene</button><br><label><input type="checkbox" id="nom"> Pause motion effects</label></div>
+</div>
+<div class="stage" id="stage" tabindex="0" role="group" aria-label="Simulation stage. Arrow keys move the affected area."><div class="layer" id="base"></div><div class="layer" id="sim"></div></div>
+<div class="dpad" id="dpad" role="group" aria-label="Move the affected area"><span></span><button data-x="0" data-y="-24" aria-label="Move up">↑</button><span></span><button data-x="-24" data-y="0" aria-label="Move left">←</button><button data-c="1" aria-label="Centre">●</button><button data-x="24" data-y="0" aria-label="Move right">→</button><span></span><button data-x="0" data-y="24" aria-label="Move down">↓</button><span></span></div>
+<p class="note">The affected area follows your pointer, a sideways touch drag, arrow keys or the buttons above. Swipe up or down to scroll the page. It is not eye tracking. Nothing here is a clinical simulation.</p>
+<p role="status" id="cmsg"></p>
+<div class="tk" id="tk-0" aria-live="polite"></div>
+</section>
+ 
+<section role="tabpanel" id="p1" aria-labelledby="t1" hidden>
+<h2>Motor accessibility obstacle course</h2>
+<div class="ctl">
+<div><label for="trem">Tremor intensity</label><input type="range" id="trem" min="0" max="30" value="8"></div>
+<div><label for="lag">Cursor lag</label><input type="range" id="lag" min="0" max="100" value="30"></div>
+<div><label for="dly">Click delay (ms)</label><input type="range" id="dly" min="0" max="1000" value="250" step="50"></div>
+<div><label><input type="checkbox" id="macc"> Show accessible version</label><br><button id="mrst">Restart challenges</button></div>
+</div>
+<p>Move your pointer in the box. The red dot is the simulated cursor, and it clicks where it lands. On touch devices, tap and watch the dot.</p>
+<div id="mzone"><div id="dot"></div><div id="mc"></div></div>
+<p role="status" id="mstat">Clicks: 0. Missed: 0.</p>
+<div class="tk" id="tk-1" aria-live="polite"></div>
+</section>
+ 
+<section role="tabpanel" id="p2" aria-labelledby="t2" hidden>
+<h2>Blind navigation and screen reader lab</h2>
+<div class="ctl">
+<div><label for="nv">Checkout version</label><select id="nv"><option value="bad">Inaccessible</option><option value="good">Accessible</option></select></div>
+<div><label><input type="checkbox" id="cur"> Screen curtain (hide the page)</label><label><input type="checkbox" id="nmo"> Disable mouse</label></div>
+<div><button class="pri" id="rd">Announce form</button> <button id="rdx">Stop</button></div>
+</div>
+<p>Use Tab, Shift+Tab, Space and Enter. The announcement is a rough model built from each control’s accessible name and role. Browser speech is not NVDA, JAWS or VoiceOver, so test with a real screen reader too.</p>
+<div id="navwrap" class="box fm"></div>
+<h4>What a screen reader user would hear</h4>
+<div class="tr" id="trs" role="log" aria-live="polite">Press “Announce form”.</div>
+<div class="tk" id="tk-2" aria-live="polite"></div>
+</section>
+ 
+<section role="tabpanel" id="p3" aria-labelledby="t3" hidden>
+<h2>Hearing accessibility lab</h2>
+<div class="ctl">
+<div><label for="cut">High-frequency loss (low-pass cutoff)</label><input type="range" id="cut" min="400" max="8000" value="8000"></div>
+<div><label><input type="checkbox" id="tin"> Tinnitus-style tone (quiet, fixed safe level)</label><label><input type="checkbox" id="cpt" checked> Show captions</label></div>
+<div><label for="cdl">Caption delay (seconds)</label><input type="range" id="cdl" min="0" max="3" step="0.5" value="0"></div>
+<div><label for="nz">Background noise</label><input type="range" id="nz" min="0" max="100" value="0"><label><input type="checkbox" id="vis2"> Also show a visual alert</label></div>
+<div><button class="pri" id="pl">Play sample alert</button> <button id="st">Stop</button></div>
+</div>
+<p>The sample is a synthesised chime sequence for a platform announcement. Keep device volume low.</p>
+<div class="cap" id="cap" aria-live="off"></div><div class="ban" id="vbn" hidden>Platform 3 closes in two minutes. Use the lift at the north end.</div>
+<h4>Audio-only versus text alternative</h4>
+<p class="box">Text alternative: “Platform 3 closes in two minutes. Use the lift at the north end.”</p>
+<div class="tk" id="tk-3"></div>
+</section>
+ 
+<section role="tabpanel" id="p4" aria-labelledby="t4" hidden>
+<h2>Cognitive accessibility lab</h2>
+<div class="ctl">
+<div><label for="cv">Instructions</label><select id="cv"><option value="dense">Dense and complex</option><option value="plain">Plain language, one step at a time</option></select></div>
+<div><label><input type="checkbox" id="dis"> Add competing banners</label><label><input type="checkbox" id="tp"> Time pressure (countdown)</label><label><input type="checkbox" id="itr"> Interruption after 6 seconds</label></div>
+</div>
+<div class="grid"><div class="box" id="cbody"></div><div id="cban" hidden><div class="ban">WIN a free pass! Click here!</div><div class="ban">New fares announced. Read more</div><div class="ban">Chat now: 3 agents waiting</div></div></div>
+<div id="tpb" hidden></div>
+<div id="intr" class="box" hidden><p>Cookie preferences: we use cookies to improve this site.</p><button id="idis" class="pri">Accept and continue</button></div>
+<h4>Error messages</h4><div class="grid"><div class="box"><strong>Hard to act on</strong><p>Error 4021: invalid input.</p></div><div class="box"><strong>Clear and helpful</strong><p>Enter your date of birth as day, month, year. For example, 05 12 1990.</p></div></div><p class="note">Avoid CAPTCHAs that rely on vision or memory; always offer an alternative.</p>
+<h4>Multi-step form: memory load</h4>
+<div class="box fm" id="cform" tabindex="-1"></div>
+<p class="note">All effects here are static. Avoid flashing content; it can trigger seizures.</p>
+<div class="tk" id="tk-4" aria-live="polite"></div>
+</section>
+<section role="tabpanel" id="p5" aria-labelledby="t5" hidden>
+<h2>Accessibility knowledge quiz</h2>
+<div id="qbox" class="box"></div>
+</section>
+<section role="tabpanel" id="p6" aria-labelledby="t6" hidden>
+<h2>Session summary and design recommendations</h2>
+<p>Built from what you explored in this session. It stays on your device.</p>
+<div class="bar"><button class="pri" id="sgen">Refresh summary</button><button id="sdl">Download (.md)</button><button id="scp">Copy</button></div>
+<p role="status" id="smsg"></p>
+<label for="stxt">Summary</label>
+<textarea id="stxt" readonly rows="18" style="width:100%;font:inherit;background:var(--bg);color:var(--ink);border:2px solid var(--line);border-radius:.5rem;padding:.6rem"></textarea>
+</section>
+<section role="tabpanel" id="p7" aria-labelledby="t7" hidden>
+<h2>Keyboard, zoom and voice control</h2>
+<h3>1. Keyboard-only challenge</h3>
+<div class="ctl"><div><label for="kv">Dialog version</label><select id="kv"><option value="bad">Broken</option><option value="good">Accessible</option></select></div></div>
+<p>Use only Tab, Enter, Space and Escape. Open the dialog, close it, and see where focus lands.</p>
+<div class="box" id="kbox"></div><ul id="kck" role="status"></ul>
+<h3>2. Zoom and reflow</h3>
+<div class="ctl"><div><label for="zm">Zoom: <span id="zv">100</span>%</label><input type="range" id="zm" min="100" max="400" step="50" value="100"></div><div><label for="zl">Layout</label><select id="zl"><option value="bad">Fixed width</option><option value="good">Responsive</option></select></div></div>
+<div class="box" id="zdemo"></div><p id="zs" role="status"></p>
+<h3>3. Voice control: visible label in the name</h3>
+<div class="grid"><div class="box"><button aria-label="Submit order">Buy</button><p>Visible label: Buy. Accessible name: Submit order. The voice command “click Buy” <strong>fails</strong>.</p></div><div class="box"><button>Buy</button><p>Visible label: Buy. Accessible name: Buy. The voice command “click Buy” <strong>works</strong>.</p></div></div>
+<div class="tk" id="tk-7" aria-live="polite"></div>
+</section>
+<section role="tabpanel" id="p8" aria-labelledby="t8" hidden>
+<h2>Contrast checker and page tester</h2>
+<h3>Contrast</h3>
+<div class="ctl"><div><label for="cf">Text colour</label><input type="color" id="cf" value="#949494"></div><div><label for="cb">Background colour</label><input type="color" id="cb" value="#ffffff"></div></div>
+<div class="box" id="cs">Sample text: Platform 3 closes in two minutes.</div><p id="cr" role="status"></p>
+<h3>Page tester</h3>
+<label for="pt">Paste HTML to check</label>
+<textarea id="pt" rows="8" style="width:100%;font:inherit;background:var(--bg);color:var(--ink);border:2px solid var(--line);border-radius:.5rem;padding:.6rem"></textarea>
+<div class="bar"><button class="pri" id="ptr">Run checks</button><button id="pts">Load sample</button></div>
+<ul id="pto" role="status"></ul>
+<p class="note">These are basic automated checks. They are not a substitute for axe, WAVE or manual testing with assistive technology.</p>
+</section>
+<section role="tabpanel" id="p9" aria-labelledby="t9" hidden>
+<h2>Workshop mode and handouts</h2>
+<div class="bar"><button class="pri" id="ws">Start guided session</button><label><input type="checkbox" id="fn"> Show facilitator notes</label></div>
+<div class="box" id="wsb" aria-live="polite">Press Start to run a guided session.</div>
+<h3>Screen reader test checklist</h3>
+<p>Test with NVDA, JAWS or VoiceOver. Tick each item you verify.</p>
+<ul class="chk" id="srl"></ul>
+<p class="note">To print this as a handout, use the viewer’s Export option and choose PDF.</p>
+</section>
+</main>
+<footer><strong>Disclaimer:</strong> These simulations are educational approximations. They are not diagnostic tools, they do not reproduce lived experience, and they do not replace involving people with disabilities in design and testing.</footer>
+ 
+<script>
+'use strict';(()=>{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const li=a=>a.map(x=>`<li>${x}</li>`).join('');
+function tk(i,t,w,b,f){$('#tk-'+i).innerHTML=`<h3>${t}</h3><h4>What is happening</h4><p>${w}</p><h4>Real-world barriers</h4><ul>${li(b)}</ul><h4>What designers should do</h4><ul>${li(f)}</ul>`}
+/* tabs */
+const tabs=$$('[role=tab]');
+function show(i,nf){tabs.forEach((t,j)=>{t.setAttribute('aria-selected',i==j);t.tabIndex=i==j?0:-1;$('#p'+j).hidden=i!=j});if(!nf)tabs[i].focus();store('tab',i)}
+tabs.forEach((t,i)=>{t.onclick=()=>show(i);t.onkeydown=e=>{const k={ArrowRight:1,ArrowLeft:-1}[e.key];if(k){e.preventDefault();show((i+k+10)%10)}if(e.key=='Home')show(0);if(e.key=='End')show(9)}});
+$('#theme').onclick=e=>{const d=e.target.getAttribute('aria-pressed')!='true';e.target.setAttribute('aria-pressed',d);document.documentElement.dataset.theme=d?'dark':'light'};
+ 
+/* VISION */
+const CVD=[['Never rely on colour alone: add icons, text or patterns.','Keep status words visible beside colour.','Check designs with a colour-vision simulation and contrast tools.']];
+const CB=['Red and green status cues look alike.','Charts, maps and links marked only by hue become unreadable.'];
+const FB=['Difficulty finding controls near screen edges.','Missing obstacles or content outside the remaining field.'];
+const FF=['Keep layouts predictable and put key actions near content.','Show clear focus indicators and support magnification and reflow.','Do not place essential information only at screen edges.'];
+const P={
+prot:{n:'Protanopia',m:'.567 .433 0 0 0 .558 .442 0 0 0 0 .242 .758 0 0 0 0 0 1 0',w:'Reds appear darker and shift toward brown; red and green are easily confused.',b:CB,f:CVD[0]},
+deut:{n:'Deuteranopia',m:'.625 .375 0 0 0 .7 .3 0 0 0 0 .3 .7 0 0 0 0 0 1 0',w:'Greens shift toward beige; red and green are easily confused.',b:CB,f:CVD[0]},
+trit:{n:'Tritanopia',m:'.95 .05 0 0 0 0 .433 .567 0 0 0 .475 .525 0 0 0 0 0 1 0',w:'Blue and yellow are hard to tell apart.',b:['Blue and yellow indicators look alike.','Blue links on yellow backgrounds can vanish.'],f:CVD[0]},
+ach:{n:'Achromatopsia',m:'.299 .587 .114 0 0 .299 .587 .114 0 0 .299 .587 .114 0 0 0 0 0 1 0',w:'No colour perception, so only brightness differences remain.',b:['All colour-coded information is lost.','Low-contrast pairings become invisible.'],f:['Meet contrast ratios everywhere.',...CVD[0].slice(0,2)]},
+mac:{n:'Macular degeneration',ov:'blob',w:'A blind or blurred patch sits at the centre of vision while the edges stay usable.',b:['Reading text and recognising faces is hard.','Small controls in the centre are missed.'],f:['Support zoom to at least 200% and 400% reflow.','Allow large text and strong contrast.','Avoid essential detail in tiny type.']},
+rp:{n:'Retinitis pigmentosa',ov:'tun',w:'The field of view narrows progressively, so only a small central area remains.',b:FB,f:FF},
+gla:{n:'Glaucoma',ov:'tun',soft:1,w:'Peripheral vision fades, often unnoticed at first, leaving a wider but shrinking central field.',b:FB,f:FF},
+cat:{n:'Cataracts',k:'cat',w:'The lens clouds, causing haze, glare and reduced contrast.',b:['Low-contrast text disappears.','Bright backgrounds cause glare.'],f:['Use high contrast and avoid pale grey text.','Offer a dark theme and adjustable text size.','Avoid glare-heavy white-on-white layouts.']},
+dia:{n:'Diabetic retinopathy',ov:'blot',k:'dia',w:'Blur and dark patches appear unpredictably across the field of view.',b:['Words drop out as patches shift.','Reading is slow and tiring.'],f:['Let people re-read: avoid auto-advancing content.','Support large text and spacing.','Keep layouts consistent.']},
+nys:{n:'Nystagmus',k:'nys',w:'Involuntary eye movement makes the image drift side to side. Shown as a slow, non-flashing sway.',b:['Reading is effortful and fatiguing.','Small moving or dense text is hard to fix on.'],f:['Use large, well-spaced text and short lines.','Avoid auto-scrolling and moving targets.','Allow users to pause motion.']}};
+const SC=`<div class="scene"><h3>Route 14 to Riverside</h3><p>Next bus in 4 minutes. Read the board, then pay.</p><div class="chips"><span style="background:#d62828">Delayed</span><span style="background:#2a9a46">On time</span><span style="background:#e09b00">Check board</span></div><p>Timetable: weekdays 6:00 to 22:00. Tap card on the reader.</p><button class="exit" tabindex="-1">Exit ✕</button><div class="pay">Pay here</div></div><video autoplay muted playsinline></video>`;
+$('#base').innerHTML=SC;$('#sim').innerHTML=SC+'<div class="ov" id="ov"></div>';
+$('#cond').innerHTML='<option value="none">No simulation</option>'+Object.entries(P).map(([k,v])=>`<option value="${k}">${v.n}</option>`).join('');
+let vx=300,vy=170,stream=null;
+function vis(q){const p=P[$('#cond').value],s=$('#sev').value/100,sim=$('#sim'),ov=$('#ov');
+if(!p){sim.style.filter='none';sim.classList.remove('shake');ov.style.background='none';if(!q)tk(0,'Choose a condition','Pick a condition to see what it changes and how to design for it.',['Visual simulations are approximations; conditions vary between people.'],['Involve people with disabilities in testing.']);return}
+let f='';if(p.m){$('#cm').setAttribute('values',p.m);f='url(#cvd)'}
+if(p.k=='cat')f+=` blur(${1+s*3}px) contrast(${1-s*.45}) brightness(${1+s*.12})`;
+if(p.k=='dia')f+=` blur(${s*2}px)`;
+sim.style.filter=f||'none';sim.classList.toggle('shake',p.k=='nys');sim.style.setProperty('--amp',(2+s*10)+'px');
+let bg='none';
+if(p.ov=='blob'){const r=30+s*110;bg=`radial-gradient(circle at ${vx}px ${vy}px,rgba(40,40,40,.96) ${r}px,transparent ${r+28}px)`}
+if(p.ov=='tun'){const r=(p.soft?300:260)-s*(p.soft?190:225);bg=`radial-gradient(circle at ${vx}px ${vy}px,transparent ${r}px,#000 ${r+(p.soft?90:40)}px)`}
+if(p.ov=='blot'){const a=.75*s;bg=[[25,35],[68,58],[50,18],[82,25]].map(([x,y])=>`radial-gradient(circle at ${x}% ${y}%,rgba(0,0,0,${a}) 0 22px,transparent 55px)`).join()}
+if(p.k=='cat')bg=`radial-gradient(circle at ${vx}px ${vy}px,rgba(255,255,255,${.3+.4*s}),rgba(255,255,255,${.1+.3*s}) 70%)`;
+ov.style.background=bg;if(!q)tk(0,p.n,p.w,p.b,p.f)}
+$('#cond').onchange=vis;$('#sev').oninput=vis;
+$('#cmp').oninput=e=>$('#sim').style.clipPath=`inset(0 0 0 ${e.target.value}%)`;
+$('#sim').style.clipPath='inset(0 0 0 50%)';
+const stg=$('#stage');
+stg.addEventListener('pointermove',e=>{const r=stg.getBoundingClientRect();vx=e.clientX-r.left;vy=e.clientY-r.top;vis(true)});
+stg.addEventListener('keydown',e=>{const d={ArrowLeft:[-24,0],ArrowRight:[24,0],ArrowUp:[0,-24],ArrowDown:[0,24]}[e.key];if(d){e.preventDefault();vx+=d[0];vy+=d[1];vis(true)}});
+$('#nom').onchange=e=>document.body.classList.toggle('nomotion',e.target.checked);
+if(matchMedia('(prefers-reduced-motion:reduce)').matches){$('#nom').checked=true;document.body.classList.add('nomotion')}
+function camOff(){if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;stg.classList.remove('cam');$('#scn').hidden=true}
+$('#cam').onclick=async()=>{try{stream=await navigator.mediaDevices.getUserMedia({video:true});$$('#stage video').forEach(v=>v.srcObject=stream);stg.classList.add('cam');$('#scn').hidden=false}catch(e){$('#cmsg').textContent='Camera unavailable. It needs HTTPS and your permission. Use the sample scene instead.'}};
+$('#scn').onclick=camOff;
+ 
+/* MOTOR */
+let mx=150,my=100,sx=150,sy=100,hits=0,miss=0,clicks=0;
+const mz=$('#mzone'),dot=$('#dot');
+function mbuild(){const g=$('#macc').checked;mz.classList.toggle('big',g);mz.style.cursor='none';
+$('#mc').innerHTML=g?`<h3>1. Close the dialog</h3><button id="m1">Close dialog</button>
+<h3>2. Choose a delivery option</h3><label><input type="radio" class="rad" name="d"> Standard</label><label><input type="radio" class="rad" name="d"> Express</label>
+<h3>3. Pick a seat type</h3><select id="m3" aria-label="Seat type"><option>Choose…</option><option>Window</option><option>Aisle</option></select>`
+:`<div class="box" style="width:230px;font-size:.85rem">Newsletter offer! <button class="tiny" id="m1" aria-label="Close">x</button></div>
+<h3>2. Choose a delivery option</h3><input type="radio" class="rad" name="d">Standard <input type="radio" class="rad" name="d">Express
+<h3>3. Pick a seat type</h3><div class="menu" id="mn">Seats ▾<ul><li id="m3">Window</li><li>Aisle</li></ul></div>`;
+$('#m1').onclick=()=>{hits++;$('#mstat').textContent=`Dialog closed. Clicks: ${clicks}. Missed: ${miss}.`};
+tk(1,g?'Accessible controls':'Small, hover-dependent controls',g?'Large targets, labelled native controls and keyboard operation make the same tasks workable with a tremor, a switch or a keyboard.':'Tremor, lag and click delay make precise pointing slow and error-prone. Tiny targets and hover-only menus are the worst case.',g?['Fewer errors, but fixed time limits could still exclude people.']:['Tiny close buttons and radios are missed repeatedly.','Hover menus close when the cursor drifts.','Only pointing works; there is no keyboard path.'],['Make targets at least 44 by 44 pixels (24 minimum under WCAG 2.2).','Use native controls and never require hover.','Support keyboard, switch and voice input, and allow undo.'])}
+$('#macc').onchange=mbuild;$('#mrst').onclick=mbuild;
+mz.addEventListener('pointermove',e=>{const r=mz.getBoundingClientRect();mx=e.clientX-r.left;my=e.clientY-r.top});
+mz.addEventListener('pointerdown',e=>{const r=mz.getBoundingClientRect();mx=e.clientX-r.left;my=e.clientY-r.top;
+setTimeout(()=>{const R=mz.getBoundingClientRect(),el=document.elementFromPoint(R.left+dx,R.top+dy);clicks++;
+if(el&&el.matches('button,input,select,option,li,label')){el.click()}else miss++;
+$('#mstat').textContent=`Clicks: ${clicks}. Missed: ${miss}.`},+$('#dly').value)});
+let dx=150,dy=100;
+(function loop(t){if(!$('#p1').hidden){const k=1-$('#lag').value/100*.92,tr=+$('#trem').value;sx+=(mx-sx)*k;sy+=(my-sy)*k;
+dx=sx+tr*(Math.sin(t/70)*.6+(Math.random()-.5)*.8);dy=sy+tr*(Math.cos(t/90)*.6+(Math.random()-.5)*.8);
+dot.style.transform=`translate(${dx}px,${dy}px)`;
+const mn=$('#mn');if(mn){const R=mz.getBoundingClientRect(),e=document.elementFromPoint(R.left+dx,R.top+dy);mn.classList.toggle('hov',!!(e&&e.closest('.menu')))}}
+requestAnimationFrame(loop)})(0);
+ 
+/* BLIND NAV */
+const BAD=`<div style="font-weight:700">Checkout</div><input placeholder="Name" tabindex="3" data-role="edit"><input placeholder="Card number" tabindex="1" data-role="edit"><input placeholder="Expiry" tabindex="2" data-role="edit"><div class="fake" id="pay" data-role="clickable">Pay</div><div id="err" style="color:#c00"></div>`;
+const GOOD=`<h3>Checkout</h3><label for="gn">Full name</label><input id="gn" autocomplete="name" aria-describedby="hn" data-role="edit"><span id="hn">As shown on your card.</span><label for="gc">Card number</label><input id="gc" inputmode="numeric" autocomplete="cc-number" data-role="edit"><label for="ge">Expiry (MM/YY)</label><input id="ge" autocomplete="cc-exp" data-role="edit"><button class="pri" id="pay" data-role="button">Pay now</button><div id="err" role="alert"></div>`;
+function nbuild(){const g=$('#nv').value=='good';$('#navwrap').innerHTML=g?GOOD:BAD;$('#trs').textContent='Press “Announce form”.';
+tk(2,g?'Accessible checkout':'Inaccessible checkout',g?'Every field has a programmatic label, hint text and a native button. Errors are announced and focus follows a logical order.':'Fields have only placeholders, the Pay control is a div, focus order is scrambled and errors rely on colour alone.',g?['Remaining risk: untested with real assistive technology.']:['“Edit, blank” heard with no purpose.','Pay is not announced as a button and cannot be reached by keyboard.','Errors are never announced.'],['Use native HTML and visible labels.','Give every control an accessible name, role and state.','Keep focus order logical and announce errors with role=alert.'])}
+function sub(){const g=$('#nv').value=='good',n=$('#navwrap input');if(g){if(!n.value){$('#err').textContent='Error: full name is required.';n.setAttribute('aria-invalid','true');n.focus()}else $('#err').textContent='Payment accepted.'}else{n.style.borderColor='#c00'}}
+function name(el){if(el.getAttribute('aria-label'))return el.getAttribute('aria-label');const l=el.id&&document.querySelector(`label[for=${el.id}]`);if(l)return l.textContent;if(el.tagName=='BUTTON')return el.textContent;return''}
+$('#rd').onclick=()=>{speechSynthesis.cancel();const out=[];$$('#navwrap [data-role]').forEach(el=>{const nm=name(el),d=el.getAttribute('aria-describedby');out.push(nm?`${nm}, ${el.dataset.role}${d?', '+document.getElementById(d).textContent:''}`:`${el.dataset.role==='clickable'?'clickable':'edit'}, no name`)});
+$('#trs').innerHTML=out.map(x=>`<div>${x}</div>`).join('');
+if('speechSynthesis' in window)out.forEach(x=>speechSynthesis.speak(new SpeechSynthesisUtterance(x)))};
+$('#rdx').onclick=()=>speechSynthesis.cancel();
+$('#nv').onchange=nbuild;
+$('#cur').onchange=e=>$('#p2').classList.toggle('curtain',e.target.checked);
+$('#nmo').onchange=e=>$('#p2').classList.toggle('nomouse',e.target.checked);
+ 
+/* HEARING */
+let ac,nodes=[],tm=[];
+function stopA(){nodes.forEach(n=>{try{n.stop()}catch(e){}});nodes=[];tm.forEach(clearTimeout);tm=[];$('#cap').textContent='';$('#vbn').hidden=true}
+const LN=['Attention please.','Platform 3 closes in two minutes.','Use the lift at the north end.','Thank you.'],NT=[523,659,784,659];
+function hear(){tk(3,'Hearing loss and captions','High-frequency loss muffles consonants and alerts. Tinnitus adds a constant tone that masks speech. Captions only help when accurate, present and in sync.',['Audio-only alerts are missed completely.','Late captions mismatch what is on screen.','Speech in noise is hard to follow.'],['Always provide captions and text alternatives.','Keep captions in sync and readable.','Never use sound as the only signal; add visual and haptic cues.'])}
+$('#pl').onclick=()=>{stopA();ac=ac||new AudioContext();ac.resume();const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=+$('#cut').value;const g=ac.createGain();g.gain.value=.12;f.connect(g);g.connect(ac.destination);
+NT.forEach((n,i)=>{const o=ac.createOscillator();o.type='sawtooth';o.frequency.value=n;const e=ac.createGain();e.gain.setValueAtTime(0,ac.currentTime+i*1.2);e.gain.linearRampToValueAtTime(1,ac.currentTime+i*1.2+.05);e.gain.linearRampToValueAtTime(0,ac.currentTime+i*1.2+1);o.connect(e);e.connect(f);o.start(ac.currentTime+i*1.2);o.stop(ac.currentTime+i*1.2+1.1);nodes.push(o);
+if($('#cpt').checked)tm.push(setTimeout(()=>$('#cap').textContent=LN[i],(i*1.2+ +$('#cdl').value)*1000))});
+if($('#tin').checked){const o=ac.createOscillator(),tg=ac.createGain();o.frequency.value=6000;tg.gain.value=.01;o.connect(tg);tg.connect(ac.destination);o.start();o.stop(ac.currentTime+5);nodes.push(o)}
+if(+$('#nz').value){const b=ac.createBuffer(1,ac.sampleRate*6,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;const s=ac.createBufferSource(),ng=ac.createGain();s.buffer=b;ng.gain.value=$('#nz').value/100*.12;s.connect(ng);ng.connect(ac.destination);s.start();nodes.push(s)}
+$('#vbn').hidden=!$('#vis2').checked;
+tm.push(setTimeout(()=>{$('#cap').textContent='';$('#vbn').hidden=true},6500))};
+$('#st').onclick=stopA;
+ 
+ 
+/* COGNITIVE */
+function cog(){const p=$('#cv').value=='plain';
+$('#cbody').innerHTML=p?`<h3>Renew your bus pass</h3><ol><li>Sign in.</li><li>Choose “Renew pass”.</li><li>Check your details.</li><li>Pay.</li></ol><p>You can save and finish later.</p>`:`<p>Pursuant to the applicable fare regulations, holders of concessionary passes whose validity lapses within the forthcoming thirty-day period must, prior to expiry, authenticate via the portal, re-verify entitlement documentation, reconcile outstanding balances and remit payment, failing which travel privileges may be suspended without notice.</p>`;
+$('#cban').hidden=!$('#dis').checked;
+tk(4,p?'Plain language':'Dense and distracting','Dense wording, many steps and competing content raise cognitive load. This is not a simulation of dyslexia, which is not letters moving around.',p?['Fewer steps lower the memory burden.']:['Long sentences hide the next action.','Banners compete for attention.','Time pressure and interruptions cause abandonment.'],['Use plain language and short steps.','Show progress and allow save and resume.','Remove distractions; avoid flashing and time limits.'])}
+$('#cv').onchange=cog;$('#dis').onchange=cog;
+ 
+/* RESET */
+$('#reset').onclick=()=>{camOff();stopA();speechSynthesis.cancel();
+$$('input[type=range]').forEach(i=>i.value=i.defaultValue);$$('select').forEach(s=>s.selectedIndex=0);$$('input[type=checkbox]').forEach(c=>c.checked=c.defaultChecked);
+document.body.classList.remove('nomotion');$('#p2').classList.remove('curtain','nomouse');$('#sim').style.clipPath='inset(0 0 0 50%)';vx=300;vy=170;hits=miss=clicks=0;
+vis();mbuild();nbuild();cog();hear();show(0)};
+/* QUIZ, COGNITIVE EXTRAS, SUMMARY */
+const S={vis:new Set(),motor:0,nav:new Set(),hear:null,cog:new Set(),q:null};
+const Q=[['Which status display fails people with colour vision deficiency?',['A red dot and a green dot with no text','A green tick labelled “On time”','Coloured text plus an icon'],0,'Colour alone is not enough. Add text, icons or patterns (WCAG 1.4.1).'],
+['What is the WCAG 2.2 AA minimum target size?',['12 by 12 CSS pixels','24 by 24 CSS pixels','44 by 44 CSS pixels'],1,'24 by 24 is the AA minimum. 44 by 44 is a stronger target that suits tremor and touch use.'],
+['A clickable div has no role or tabindex. What happens for a keyboard user?',['It can’t be reached or operated','It works like a button','It is announced as a link'],0,'Use a native button so it gets focus, a role and Enter and Space handling.'],
+['Which gives a text field a reliable accessible name?',['A placeholder only','A programmatically associated label','A red border on error'],1,'A label linked with for and id (or aria-label) provides the name. Placeholders vanish and are unreliable.'],
+['Which statement about dyslexia is most accurate?',['Letters swap places on the page','It is a reading difference that varies between people','It only affects children'],1,'It varies by person. Plain language, spacing and flexible text settings help; letter-swapping demos misrepresent it.'],
+['What makes captions useful?',['They are accurate, synchronised and readable','They appear a few seconds late','They are only needed by deaf users'],0,'Late or wrong captions mislead, and many people use captions in noisy places too.'],
+['What is the flashing limit in WCAG 2.3.1?',['No more than three flashes in any one second','Up to ten flashes per second','Small flashing is fine'],0,'Avoid flashing content because it can trigger seizures.'],
+['How do you best know a design works for disabled people?',['Rely on simulations alone','Test with disabled users and real assistive technology','Check colours only'],1,'Simulations show barriers but do not replace people’s experience.']];
+let qi=0,qs=0,qd=false;
+function qr(){const b=$('#qbox');if(qi>=Q.length){const pct=Math.round(qs/Q.length*100);S.q={s:qs,n:Q.length};const best=Math.max(+load('best')||0,qs);store('best',best);b.innerHTML=`<h3>Score: ${qs} of ${Q.length} (${pct}%)</h3><p>Best so far: ${best} of ${Q.length}.</p><p>${pct>=75?'Strong grasp of the basics.':'Review the takeaway panels and try again.'}</p><button class="pri" id="qre">Retake quiz</button>`;$('#qre').onclick=()=>{qi=qs=0;qr()};return}
+const q=Q[qi];qd=false;b.innerHTML=`<fieldset style="border:0;padding:0"><legend><strong>Question ${qi+1} of ${Q.length}</strong><br>${q[0]}</legend>${q[1].map((o,i)=>`<label style="font-weight:400;margin:.4rem 0"><input type="radio" name="qa" value="${i}"> ${o}</label>`).join('')}</fieldset><button class="pri" id="qb">Check answer</button><p id="qf" role="status"></p>`;
+$('#qb').onclick=()=>{if(!qd){const c=b.querySelector('input:checked');if(!c){$('#qf').textContent='Choose an answer first.';return}qd=true;const ok=+c.value==q[2];if(ok)qs++;$('#qf').textContent=(ok?'Correct. ':'Not quite. ')+q[3];$('#qb').textContent=qi+1<Q.length?'Next question':'See score'}else{qi++;qr();(b.querySelector('input')||$('#qre')).focus()}}}
+function qreset(){qi=qs=0;qr()}
+let fs=0,tpv=45,tpt=null,itrt=null;const REF='K7-42Q';
+function plain(){return $('#cv').value=='plain'}
+function frm(){const p=plain(),c=$('#cform');if(!c)return;let h='';const nxt=fs<3;
+if(fs==0)h=`Your reference code is <strong>${REF}</strong>. You will need it at step 3.`;
+if(fs==1)h=`<label for="fn">Your name</label><input id="fn">`+(p?`<p>Reference code: ${REF}</p>`:'');
+if(fs==2)h=`<label for="fr">Enter your reference code</label><input id="fr">`+(p?`<p>Reminder: ${REF}</p>`:'');
+if(fs==3)h='All done. Your request is submitted.';
+c.innerHTML=(p&&fs<3?`<p><strong>Step ${fs+1} of 3</strong></p>`:'')+`<div>${h}</div><p id="fe" role="alert"></p>`+(p&&fs>0&&nxt?'<button id="fb">Back</button> ':'')+(nxt?'<button class="pri" id="fx">Next</button>':'<button id="fr0">Start again</button>');
+const nx=$('#fx');if(nx)nx.onclick=()=>{if(fs==2&&$('#fr').value.trim().toUpperCase()!=REF){if(p){$('#fe').textContent='That code does not match. Check the reminder above.';return}fs=0;frm();$('#fe').textContent='Wrong code. Start again.';S.cog.add('forgot the code in the dense form');return}fs++;frm();c.focus()};
+const bk=$('#fb');if(bk)bk.onclick=()=>{fs--;frm()};const r0=$('#fr0');if(r0)r0.onclick=()=>{fs=0;frm()}}
+function tpupd(){const b=$('#tpb');b.innerHTML=tpv>0?`<label>Time left: ${tpv}s <progress max="105" value="${tpv}"></progress></label>`:'Time is up. '+(plain()?'':'The session expired.');if(plain()&&(tpv<=0||tpv<=15))b.innerHTML+=' <button id="ext">Add 60 seconds</button>'}
+function tpgo(){clearInterval(tpt);tpt=setInterval(()=>{if(tpv>0){tpv--;tpupd()}},1000);tpupd()}
+function tpset(){clearInterval(tpt);const b=$('#tpb');b.hidden=!$('#tp').checked;if($('#tp').checked){tpv=45;S.cog.add('time pressure');tpgo()}}
+$('#tpb').addEventListener('click',e=>{if(e.target.id=='ext'){tpv=60;tpgo()}});
+$('#tp').addEventListener('change',tpset);
+$('#itr').addEventListener('change',e=>{clearTimeout(itrt);$('#intr').hidden=true;$('#cform').hidden=false;if(e.target.checked){S.cog.add('interruption');itrt=setTimeout(()=>{$('#intr').hidden=false;$('#cform').hidden=!plain()},6000)}});
+$('#idis').onclick=()=>{$('#intr').hidden=true;$('#cform').hidden=false};
+$('#cv').addEventListener('change',()=>{fs=0;frm();if($('#tp').checked)tpupd();S.cog.add(plain()?'plain-language view':'dense view')});
+$('#dis').addEventListener('change',()=>S.cog.add('competing banners'));
+$('#cond').addEventListener('change',e=>{if(e.target.value!='none')S.vis.add(e.target.value)});
+$('#mzone').addEventListener('pointerdown',()=>S.motor=1);
+$('#rd').addEventListener('click',()=>S.nav.add($('#nv').value));
+$('#pl').addEventListener('click',()=>S.hear={cut:$('#cut').value,tin:$('#tin').checked,cap:$('#cpt').checked,dl:$('#cdl').value,nz:$('#nz').value,vis:$('#vis2').checked});
+const GEN=['Provide text alternatives for audio and captions in sync.','Never rely on colour or sound alone.','Use native HTML controls with accessible names.','Test with people with disabilities and real assistive technology.'];
+function sumb(){const L=[];L.push('# Accessibility Lab session summary',`Date: ${new Date().toLocaleDateString()}`,'','_Educational approximations only. Not diagnostic, and not a substitute for involving people with disabilities._','');
+L.push('## Vision conditions explored',S.vis.size?[...S.vis].map(k=>'- '+P[k].n).join('\n'):'- None yet','');
+L.push('## Motor','- '+(S.motor?`Tried the obstacle course (tremor ${$('#trem').value}, lag ${$('#lag').value}, delay ${$('#dly').value} ms)`:'Not tried'),'');
+L.push('## Blind navigation','- '+(S.nav.size?'Announced the '+[...S.nav].map(v=>v=='bad'?'inaccessible':'accessible').join(' and ')+' checkout form':'Not tried'),'');
+L.push('## Hearing','- '+(S.hear?`Played the sample (low-pass ${S.hear.cut} Hz, tinnitus ${S.hear.tin?'on':'off'}, captions ${S.hear.cap?'on':'off'}, caption delay ${S.hear.dl}s, noise ${S.hear.nz}%, visual alert ${S.hear.vis?'on':'off'})`:'Not tried'),'');
+L.push('## Cognitive','- '+(S.cog.size?[...S.cog].join('; '):'Not tried'),'');
+L.push('## Quiz','- '+(S.q?`${S.q.s} of ${S.q.n}`:'Not completed'),'');
+const rec=new Set(GEN);S.vis.forEach(k=>P[k].f.forEach(x=>rec.add(x)));
+if(S.motor)['Make targets at least 24 by 24 pixels, ideally 44 by 44.','Never require hover; support keyboard, switch and voice input.'].forEach(x=>rec.add(x));
+if(S.nav.size)['Give every control an accessible name, role and state.','Announce errors with role=alert and keep focus order logical.'].forEach(x=>rec.add(x));
+if(S.cog.size)['Use plain language, show progress and allow save and resume.','Avoid time limits and interruptions that erase work.'].forEach(x=>rec.add(x));
+L.push('## Design recommendations',[...rec].map(x=>'- '+x).join('\n'),'');return L.join('\n')}
+function sgen(){$('#stxt').value=sumb()}
+$('#sgen').onclick=sgen;$('#t6').addEventListener('click',sgen);
+$('#scp').onclick=async()=>{try{await navigator.clipboard.writeText($('#stxt').value);$('#smsg').textContent='Copied to clipboard.'}catch(e){$('#stxt').select();$('#smsg').textContent='Select the text and copy it manually.'}};
+$('#sdl').onclick=async()=>{sgen();try{const d=window.claude&&await claude.use('downloads');if(!d)throw 0;await d.save({filename:'accessibility-lab-summary.md',data:$('#stxt').value});$('#smsg').textContent='Summary saved.'}catch(e){$('#smsg').textContent='Download unavailable or declined. Use Copy instead.'}};
+$('#reset').addEventListener('click',()=>{S.vis.clear();S.nav.clear();S.cog.clear();S.motor=0;S.hear=null;S.q=null;clearTimeout(itrt);fs=0;$('#intr').hidden=true;$('#cform').hidden=false;tpset();frm();qreset();sgen()});
+$('#dpad').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.c){vx=stg.clientWidth/2;vy=stg.clientHeight/2}else{vx=Math.min(stg.clientWidth,Math.max(0,vx+ +b.dataset.x));vy=Math.min(stg.clientHeight,Math.max(0,vy+ +b.dataset.y))}vis(true)});
+$('#navwrap').addEventListener('click',e=>{if(e.target.id=='pay')sub()});
+if(matchMedia('(prefers-color-scheme:dark)').matches)$('#theme').setAttribute('aria-pressed','true');
+/* STORAGE, KEYBOARD, ZOOM, CONTRAST, CHECKER, WORKSHOP */
+function store(k,v){try{localStorage.setItem('lab:'+k,String(v))}catch(e){}}
+function load(k){try{return localStorage.getItem('lab:'+k)}catch(e){return null}}
+function kbuild(){const g=$('#kv').value=='good';
+$('#kbox').innerHTML=`<button id="kop">Open settings</button><div id="kdl" class="box" hidden ${g?'role="dialog" aria-modal="true" aria-labelledby="kt"':''}><h4 id="kt" tabindex="-1">Settings</h4><label><input type="checkbox" id="kc1"> Email alerts</label><button id="kcl">Close</button></div>`;
+const op=$('#kop'),dl=$('#kdl'),k={};$('#kck').innerHTML='';
+const shut=()=>{dl.hidden=true;if(g)op.focus();setTimeout(()=>{$('#kck').innerHTML=[`Focus moved into the dialog on open: ${k.in?'yes':'no'}`,`Escape closed it: ${k.esc?'yes':'not used or not supported'}`,`Focus returned to the button: ${document.activeElement===op?'yes':'no'}`].map(t=>`<li>${t}</li>`).join('')},50)};
+op.onclick=()=>{dl.hidden=false;if(g)$('#kt').focus();k.in=dl.contains(document.activeElement)};
+$('#kcl').onclick=shut;
+dl.onkeydown=e=>{if(!g)return;if(e.key=='Escape'){k.esc=true;shut()}if(e.key=='Tab'){const f=[$('#kc1'),$('#kcl')],i=f.indexOf(document.activeElement);if(e.shiftKey&&i<=0){e.preventDefault();f[1].focus()}else if(!e.shiftKey&&i==1){e.preventDefault();f[0].focus()}}};
+tk(7,g?'Accessible dialog':'Broken dialog',g?'Focus moves into the dialog, stays inside it, Escape closes it and focus returns to the button that opened it.':'Focus stays behind the dialog, Escape does nothing and focus is lost when it closes.',g?['Remaining risk: untested with real screen readers.']:['Keyboard users tab through the page behind the dialog.','Focus drops to the top of the page after closing.'],['Move focus into dialogs and return it on close.','Support Escape and trap focus while modal.','Test every task with the keyboard alone.'])}
+function zbuild(){const z=+$('#zm').value,g=$('#zl').value=='good',vw=Math.round(1280/(z/100));$('#zv').textContent=z;
+$('#zdemo').innerHTML=`<div style="width:${vw/1280*100}%;margin:0 auto;border:2px solid var(--line);overflow:auto;border-radius:8px;padding:8px"><div style="${g?'display:flex;flex-wrap:wrap;gap:8px':'width:640px;display:flex;gap:8px'}"><button>Home</button><button>Fares</button><button>Maps</button><button>Help</button></div><p style="${g?'':'width:640px'}">Route 14 runs every ten minutes on weekdays.</p></div>`;
+$('#zs').textContent=`Equivalent viewport: ${vw} CSS px. `+(!g&&vw<640?'Horizontal scrolling is needed, which fails WCAG 1.4.10 Reflow.':'Content reflows without horizontal scrolling.')}
+function lum(h){const c=[1,3,5].map(i=>{const v=parseInt(h.substr(i,2),16)/255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4});return .2126*c[0]+.7152*c[1]+.0722*c[2]}
+function cc(){const f=$('#cf').value,b=$('#cb').value,l1=lum(f),l2=lum(b),r=(Math.max(l1,l2)+.05)/(Math.min(l1,l2)+.05),y=v=>v?'pass':'fail';$('#cs').style.cssText=`color:${f};background:${b};font-size:1.2rem`;$('#cr').textContent=`Contrast ratio ${r.toFixed(2)}:1. Normal text AA (4.5): ${y(r>=4.5)}. AAA (7): ${y(r>=7)}. Large text AA (3): ${y(r>=3)}.`}
+function ptest(src){const d=new DOMParser().parseFromString(src,'text/html'),r=[],q=s=>[...d.querySelectorAll(s)],add=(s,m)=>r.push([s,m]);
+if(!/<html[^>]*\slang=/i.test(src))add('Error','Missing lang on the html element.');
+if(!/<title[\s>]/i.test(src))add('Error','Missing title.');
+q('img:not([alt])').forEach(()=>add('Error','Image without an alt attribute.'));
+q('input:not([type=hidden]):not([type=submit]):not([type=button]),select,textarea').forEach(el=>{const id=el.id;if(!(el.getAttribute('aria-label')||el.getAttribute('aria-labelledby')||el.closest('label')||(id&&d.querySelector(`label[for="${CSS.escape(id)}"]`))))add('Error','Form control has no label'+(el.placeholder?` (placeholder only: ${el.placeholder}).`:'.'))});
+q('button,a[href]').forEach(el=>{if(!(el.textContent.trim()||el.getAttribute('aria-label')||el.querySelector('img[alt]:not([alt=""])')))add('Error',`Empty ${el.tagName.toLowerCase()} has no accessible name.`)});
+q('div[onclick],span[onclick]').forEach(()=>add('Error','Clickable div or span: use a native button or link.'));
+q('[tabindex]').forEach(el=>{if(+el.getAttribute('tabindex')>0)add('Warning','Positive tabindex disrupts focus order.')});
+let last=0;q('h1,h2,h3,h4,h5,h6').forEach(h=>{const n=+h.tagName[1];if(last&&n>last+1)add('Warning',`Heading level skips from h${last} to h${n}.`);last=n});
+if(!q('main,[role=main]').length)add('Warning','No main landmark.');
+const ids={};q('[id]').forEach(el=>{ids[el.id]=(ids[el.id]||0)+1});Object.keys(ids).forEach(k=>{if(ids[k]>1)add('Error',`Duplicate id ${k}.`)});
+q('a[href]').forEach(a=>{if(/^(click here|here|read more|more)$/i.test(a.textContent.trim()))add('Warning',`Vague link text: ${a.textContent.trim()}.`)});
+return r}
+$('#ptr').onclick=()=>{const o=$('#pto');o.innerHTML='';const r=ptest($('#pt').value);if(!$('#pt').value.trim()){o.innerHTML='<li>Paste some HTML first.</li>';return}
+if(!r.length){o.innerHTML='<li>No issues found by these checks. That does not mean the page is accessible.</li>';return}
+const h=document.createElement('li');h.textContent=`${r.length} issue${r.length>1?'s':''} found.`;o.append(h);r.forEach(([s,m])=>{const l=document.createElement('li');l.textContent=`${s}: ${m}`;o.append(l)})};
+$('#pts').onclick=()=>{$('#pt').value='<html><head></head><body><h1>Checkout</h1><h3>Details</h3><input placeholder="Name" tabindex="3"><input placeholder="Card"><img src="logo.png"><div onclick="pay()">Pay</div><a href="/help">click here</a><button></button></body></html>'};
+$('#zm').addEventListener('input',zbuild);$('#zl').addEventListener('change',zbuild);$('#kv').addEventListener('change',kbuild);$('#cf').addEventListener('input',cc);$('#cb').addEventListener('input',cc);
+const W=[[0,'Vision','Choose retinitis pigmentosa at about 80% severity. Where do you look for the Exit button?','Allow 5 minutes. Ask what people missed first and what design change would help.'],[1,'Motor','Close the tiny dialog, then repeat in the accessible version.','Compare error counts. Mention the 24 and 44 pixel target sizes.'],[2,'Blind navigation','Announce both checkout versions with the screen curtain on.','Stress that browser speech is not a real screen reader.'],[3,'Hearing','Play the alert with captions off, then delayed, then with a visual alert.','Ask which signal people would trust in a loud station.'],[4,'Cognitive','Compare dense and plain instructions, then add a time limit.','Remind the group this is not a dyslexia simulation.'],[7,'Keyboard and zoom','Finish the dialog task with the keyboard only, then try 400% zoom.','Ask where focus ended up.'],[8,'Checker','Load the sample and run the checks.','Explain that automated tools find only part of the problems.'],[5,'Quiz','Take the quiz and discuss one answer.','Aim for discussion, not scores.'],[6,'Summary','Review and download the summary.','Close by asking each person for one change they will make.']];
+let wi=-1;
+function wr(){const b=$('#wsb');if(wi<0){b.textContent='Press Start to run a guided session.';return}const s=W[wi];b.innerHTML=`<p><strong>Step ${wi+1} of ${W.length}: ${s[1]}</strong></p><p>${s[2]}</p>${$('#fn').checked?`<p class="note">Facilitator: ${s[3]}</p>`:''}<button id="wgo">Go to this activity</button> <button id="wpv" ${wi?'':'disabled'}>Previous</button> <button id="wnx" class="pri">${wi+1<W.length?'Next':'Finish'}</button><p>Come back to this tab to continue.</p>`}
+$('#ws').onclick=()=>{wi=0;wr();$('#wnx').focus()};
+$('#fn').addEventListener('change',wr);
+$('#wsb').addEventListener('click',e=>{const id=e.target.id;if(id=='wgo')show(W[wi][0]);if(id=='wnx'){if(wi+1<W.length){wi++;wr();$('#wnx').focus()}else{wi=-1;$('#wsb').textContent='Session complete. Thank you.'}}if(id=='wpv'&&wi>0){wi--;wr();$('#wnx').focus()}});
+$('#srl').innerHTML=['Landmarks: banner, main and footer are announced.','Headings: you can jump by heading and the order makes sense.','Form fields: each announces a name, role and hint, such as “Full name, edit, As shown on your card”.','Buttons: announced as buttons, with names that match their visible text.','Errors: announced when they appear, without losing your place.','Dialogs: focus moves in, stays in, Escape closes, focus returns.','Status messages: spoken politely without moving focus.','Images: meaningful ones have alt text, decorative ones are skipped.'].map((t,i)=>`<li><label style="font-weight:400"><input type="checkbox" id="sr${i}"> ${t}</label></li>`).join('');
+$('#reset').addEventListener('click',()=>{kbuild();zbuild();cc();wi=-1;wr();$('#pto').innerHTML=''});
+$('#theme').addEventListener('click',()=>store('theme',document.documentElement.dataset.theme));
+vis();mbuild();nbuild();cog();hear();frm();qr();sgen();kbuild();zbuild();cc();
+
+const th=load('theme');if(th){document.documentElement.dataset.theme=th;$('#theme').setAttribute('aria-pressed',th=='dark')}
+const st=+load('tab');if(st>0&&st<10)show(st,true);
+})();
+</script></body></html>
